@@ -57,6 +57,6 @@ Im [Krabben-Studio](https://claude.ai/artifact/U2SLPkFUeryKgRmyCkurtN) hat jede 
 
 Alle Zeichnungen sind eigene Arbeiten. Die Krabbe ist eine Anlehnung an das Maskottchen von Claude Code, keine Kopie. Das Projekt steht in keiner Verbindung zu Anthropic. `hooks/make-colors.js` stammt aus der Mod-Vorlage von Claude Code.
 
-Der Katalog `ron-mods` in diesem Repo verlinkt auch die anderen Krabben-Mods und [Cache Tax](https://github.com/karanb192/cache-tax) von Karan Bansal; der Code liegt dort, nicht hier.
+Der Katalog `ron-mods` in diesem Repo verlinkt auch die anderen Krabben-Mods, dazu Rettungsring, Eselsohr, Leuchtturm und Stapellauf, und [Cache Tax](https://github.com/karanb192/cache-tax) von Karan Bansal; der Code liegt dort, nicht hier.
 
 Lizenz der eigenen Teile: MIT
