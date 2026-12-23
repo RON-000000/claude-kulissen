@@ -1,10 +1,16 @@
+import { gearArt } from './costumes'
+import type { Gear } from './costumes'
 import { figure } from './figure'
 import type { Outfit, Pose } from './figure'
 
 // The words sit in a column over the middle, about x 118 to 364 of the 480 wide picture, and a narrow window crops
 // both ends. So what is worth seeing stands at x 54 to 114 and 366 to 428, and the middle stays calm.
-export type LookId = 'nachtschicht' | 'winter' | 'pixelwelt' | 'ruhe' | 'werkstatt' | 'bergsee' | 'polarlicht' | 'weltall' | 'unterwasser' | 'herbstwald'
-export type SceneSettings = { look: LookId; crab?: Outfit; pose?: Pose; motion: boolean; isBusy: boolean }
+export type LookId = 'nachtschicht' | 'winter' | 'pixelwelt' | 'ruhe' | 'werkstatt' | 'bergsee' | 'polarlicht' | 'weltall' | 'unterwasser' | 'herbstwald' | 'eigenes'
+export type SceneSettings = {
+  look: LookId; crab?: Outfit; pose?: Pose; gear?: Gear; motion: boolean; isBusy: boolean
+  /** The drawing of one's own picture, and whether its pixels are smoothed. */
+  photo?: string; isSoft?: boolean
+}
 
 const rect = (x: number, y: number, w: number, h: number, fill: string, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"${extra}/>`
 const box = (x: number, y: number, w: number, h: number, cls: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${cls}"/>`
@@ -37,7 +43,7 @@ function art(rows: string[], x0: number, y0: number, size: number, ink: Record<s
 /** The crab with its feet on `ground`, at work while Claude works. */
 function crab(s: SceneSettings, x: number, ground: number, scale: number, work: Pose, rest: Pose): string {
   if (!s.crab) return ''
-  const svg = figure(s.pose ?? (s.isBusy ? work : rest), s.crab, s.motion)
+  const svg = figure(s.pose ?? (s.isBusy ? work : rest), s.crab, s.motion, gearArt(s.gear, s.isBusy))
   return svg.replace('<svg xmlns="http://www.w3.org/2000/svg" ', `<svg x="${x}" y="${ground - 16 * scale}" width="${20 * scale}" height="${16 * scale}" `)
 }
 
@@ -161,7 +167,7 @@ function bergsee(s: SceneSettings): string {
   const glints = [[60, 206], [96, 222], [150, 214], [210, 230], [280, 210], [330, 226], [388, 212], [420, 230], [376, 240]].map(([x, y], i) => `<g class="star${i % 3}">${box(x as number, y as number, 22, 2, 'glint')}</g>`).join('')
   const hut = box(378, 172, 34, 20, 'wood') + box(374, 166, 42, 6, 'roof') + box(382, 160, 26, 6, 'roof') + box(384, 178, 6, 6, 'lit') + box(398, 178, 6, 14, 'roof')
   const boat = `<g class="float">${box(374, 224, 40, 5, 'wood')}${box(378, 229, 32, 4, 'roof')}${box(393, 200, 2, 24, 'wood')}${box(396, 202, 14, 5, 'sail')}${box(396, 207, 11, 5, 'sail')}${box(396, 212, 8, 5, 'sail')}</g>`
-  return box(0, 0, 480, 300, 'sky') + stars(26, 12, 100) + box(66, 36, 24, 24, 'orb') + `<g class="drift">${cloud(20, 84)}${cloud(300, 60)}${cloud(-460, 84)}${cloud(-180, 60)}</g>` + peak(240, 96, 120, 'farrock') + peak(96, 66, 110, 'rock') + peak(400, 54, 124, 'rock') + box(0, 190, 480, 6, 'grass') + box(0, 196, 480, 60, 'lake') + glints + hut + boat + box(0, 256, 480, 44, 'grass') + box(0, 256, 480, 3, 'shore') + fir(62, 262, 78, 'leaf') + fir(96, 268, 96, 'leaf') + fir(436, 264, 70, 'leaf') + crab(s, 366, 268, 2.2, 'suchen', 'kaffee')
+  return box(0, 0, 480, 300, 'sky') + stars(26, 12, 100) + box(66, 36, 24, 24, 'orb') + `<g class="drift">${cloud(20, 84)}${cloud(300, 60)}${cloud(-460, 84)}${cloud(-180, 60)}</g>` + peak(240, 96, 120, 'farrock') + peak(96, 66, 110, 'rock') + peak(400, 54, 124, 'rock') + box(0, 190, 480, 6, 'grass') + box(0, 196, 480, 60, 'lake') + glints + hut + boat + box(0, 256, 480, 44, 'grass') + box(0, 256, 480, 3, 'shore') + fir(62, 262, 78, 'leaf') + fir(96, 268, 96, 'leaf') + fir(436, 264, 70, 'leaf') + crab(s, 366, 272, 2.6, 'suchen', 'kaffee')
 }
 const SEE =
   TWINKLE + DRIFT + '.sky{fill:#b9dcee}[class^=star]{fill:none}.orb{fill:#ffe39a}.cloud{fill:#f4f9fc}.farrock{fill:#a9bccb}.rock{fill:#7e93a5}.snowcap{fill:#f6fafc}.lake{fill:#5fa3bd}.glint{fill:#a5d3e0}.grass{fill:#6da35c}.shore{fill:#c9bd95}.leaf{fill:#3c6f4c}.trunk{fill:#6a4c3a}.wood{fill:#8d6446}.roof{fill:#5e4032}.lit{fill:#ffd98a}.sail{fill:#fbf4e4}' +
@@ -182,9 +188,12 @@ function polarlicht(s: SceneSettings): string {
   }
   let woods = ''
   for (let x = 4; x < 480; x += 20) woods += fir(x, 238, 30 + Math.floor(r() * 5) * 5, 'far')
-  const tent = `<g class="glow"><path d="M384 214L362 252H408Z" fill="#f2a95a"/></g><path d="M384 214L376 252H392Z" fill="#7a4630"/><path d="M383 208H385V214H383Z" fill="#8a7a68"/>`
-  const fire = rect(416, 248, 16, 4, '#5a3f35') + `<g class="glow">${art(['..o..', '.oo..', '.oyo.', 'oyyo.', 'oyyyo'], 417, 236, 2.6, { o: '#e5722f', y: '#ffd36a' })}</g>`
-  return rect(0, 0, 480, 300, '#0c1730') + stars(70, 17, 190) + band(40, 70, 'veil', '#5fe0a5') + band(66, 52, 'veil2', '#57b8d8') + band(30, 36, 'veil', '#a77be0') + woods + rect(0, 238, 480, 62, '#20334c') + rect(0, 238, 480, 3, '#48637f') + (s.crab ? '' : tent) + fire + fir(66, 258, 84, 'near', 'nearsnow') + fir(102, 264, 58, 'near', 'nearsnow') + crab(s, 362, 254, 2.5, 'web', 'schlafen')
+  // With a crab the tent moves to the edge, so that all three fit beside the words.
+  const shift = s.crab ? 28 : 0
+  const tent = `<g transform="translate(${shift} ${s.crab ? -4 : 0})"><g class="glow"><path d="M384 214L362 252H408Z" fill="#f2a95a"/></g><path d="M384 214L376 252H392Z" fill="#7a4630"/><path d="M383 208H385V214H383Z" fill="#8a7a68"/></g>`
+  const [fx, fy] = s.crab ? [404, 264] : [416, 248]
+  const fire = rect(fx, fy, 16, 4, '#5a3f35') + `<g class="glow">${art(['..o..', '.oo..', '.oyo.', 'oyyo.', 'oyyyo'], fx + 1, fy - 12, 2.6, { o: '#e5722f', y: '#ffd36a' })}</g>`
+  return rect(0, 0, 480, 300, '#0c1730') + stars(70, 17, 190) + band(40, 70, 'veil', '#5fe0a5') + band(66, 52, 'veil2', '#57b8d8') + band(30, 36, 'veil', '#a77be0') + woods + rect(0, 238, 480, 62, '#20334c') + rect(0, 238, 480, 3, '#48637f') + tent + fire + fir(66, 258, 84, 'near', 'nearsnow') + fir(102, 264, 58, 'near', 'nearsnow') + crab(s, 356, 268, 2.5, 'web', 'denken')
 }
 const POLAR = TWINKLE + '[class^=star]{fill:#e6edff}.trunk{fill:#2a2230}.far{fill:#12223a}.near{fill:#1b3b3d}.nearsnow{fill:#8fb0b8}@keyframes veil{0%,100%{transform:translateX(-10px);opacity:.75}50%{transform:translateX(10px);opacity:1}}.veil{animation:veil 26s ease-in-out infinite}.veil2{animation:veil 34s ease-in-out -11s infinite}'
 
@@ -206,7 +215,7 @@ function weltall(s: SceneSettings): string {
   const rocket = `<g class="fly">${art(['...r...', '..rrr..', '..www..', '..wbw..', '..wbw..', '..www..', '.rwwwr.', 'rrwwwrr', 'r.kkk.r'], 60, 74, 3, { r: '#d9534a', w: '#eef1f6', b: '#5fb3d6', k: '#565d70' })}<g class="glow">${art(['.yyy.', '.yoy.', '..o..'], 63, 101, 3, { y: '#ffd36a', o: '#e5722f' })}</g></g>`
   const ground = Array.from({ length: 48 }, (_, i) => rect(i * 10, 262 - Math.round(Math.sin(i / 3.2) * 2) * 3, 10, 50, '#3a3f58')).join('') + rect(376, 270, 22, 5, '#2c3047') + rect(424, 276, 16, 4, '#2c3047') + rect(120, 276, 30, 5, '#2c3047')
   const flag = rect(424, 224, 2, 38, '#c9cede') + rect(426, 225, 18, 12, '#d9534a') + rect(433, 227, 4, 8, '#fff') + rect(431, 229, 8, 4, '#fff')
-  return rect(0, 0, 480, 300, '#0e1024') + rect(0, 60, 480, 70, '#12142b') + stars(110, 31, 250) + planet + moon + (s.crab ? '' : flag) + rocket + ground + crab(s, 368, 262, 2.6, 'web', 'aufgeben')
+  return rect(0, 0, 480, 300, '#0e1024') + rect(0, 60, 480, 70, '#12142b') + stars(110, 31, 250) + planet + moon + rocket + ground + flag + crab(s, 362, 265, 3.1, 'web', 'schlafen')
 }
 const WELTALL = TWINKLE + '[class^=star]{fill:#e8ebff}@keyframes fly{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,-8px)}}.fly{animation:fly 14s ease-in-out infinite}'
 
@@ -234,9 +243,16 @@ const HERBST =
   '@media (prefers-color-scheme:dark){.sky{fill:#241c22}.backtrunk{fill:#31262b}.back0{fill:#3f2d2a}.back1{fill:#3a2729}.trunk{fill:#4a342d}.bark{fill:#392824}.crown0{fill:#8a5228}.crown1{fill:#7c3b2a}.shine{fill:#a87034}.floor{fill:#3a2b27}.litter{fill:#5a4230}.stem{fill:#b9ab98}.cap{fill:#963830}.leaf0{fill:#b0642c}.leaf1{fill:#94402f}.leaf2{fill:#a9812f}}' +
   '@keyframes leaf{to{transform:translate(-40px,300px)}}.leaf0{animation:leaf 24s linear infinite}.leaf1{animation:leaf 32s linear infinite}.leaf2{animation:leaf 40s linear infinite}.rest{animation:none}'
 
+// A picture of one's own, redrawn by picture.ts. Until it is there, a calm ground.
+function eigenes(s: SceneSettings): string {
+  const photo = s.photo ? (s.isSoft ? `<g filter="url(#soft)" transform="translate(-9.6 -6) scale(1.04)">${s.photo}</g>` : s.photo) : rect(0, 200, 480, 100, '#262b3a')
+  return rect(0, 0, 480, 300, '#1c202c') + (s.isSoft && s.photo ? '<filter id="soft" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="1.5" edgeMode="duplicate"/></filter>' : '') + photo + crab(s, 366, 270, 2.8, 'schreiben', 'kaffee')
+}
+
 const DRAW: Record<LookId, { art: (s: SceneSettings) => string; css: string }> = {
   nachtschicht: { art: nachtschicht, css: RAIN }, winter: { art: winter, css: SNOW }, pixelwelt: { art: pixelwelt, css: PIXEL }, ruhe: { art: ruhe, css: RUHE }, werkstatt: { art: werkstatt, css: PLAN },
   bergsee: { art: bergsee, css: SEE }, polarlicht: { art: polarlicht, css: POLAR }, weltall: { art: weltall, css: WELTALL }, unterwasser: { art: unterwasser, css: WASSER }, herbstwald: { art: herbstwald, css: HERBST },
+  eigenes: { art: eigenes, css: '' },
 }
 
 export function scene(s: SceneSettings): string {

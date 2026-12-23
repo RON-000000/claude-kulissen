@@ -1,7 +1,7 @@
 {
   "name": "kulissen",
-  "version": "0.3.2",
-  "description": "Zehn Kulissen für die Claude-Desktop-App, mit oder ohne Pixel-Krabbe, einstellbarem Schleier und Konfigurator (/kulisse)",
+  "version": "0.4.0",
+  "description": "Zehn Kulissen oder dein eigenes Bild hinter dem Chat der Claude-Desktop-App, mit oder ohne Pixel-Krabbe, als Standard oder pro Chat (/kulisse)",
   "author": {
     "name": "RON-000000"
   },

@@ -150,8 +150,8 @@ const CSS = '<style>@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transfo
 
 const LEGS = [4, 6, 9, 11]
 
-/** One figure as SVG. Motion is CSS alone and rests in a whole picture. */
-export function figure(pose: Pose, outfit: Outfit, motion = true): string {
+/** One figure as SVG. Motion is CSS alone and rests in a whole picture. Gear is drawn over the shell and the feet. */
+export function figure(pose: Pose, outfit: Outfit, motion = true, gear = { shell: '', feet: '' }): string {
   const { base, shade } = shellOf(outfit.tone)
   const left = r(2, 7, 2, 2, base)
   const right = r(12, 7, 2, 2, base)
@@ -210,5 +210,5 @@ export function figure(pose: Pose, outfit: Outfit, motion = true): string {
   const isBlind = outfit.face === 'sonnenbrille' && face.includes('blink')
   const hat = HATS[outfit.hat] as Hat
   const top = outfit.hat === 'keiner' ? '' : art(hat.rows, 4 + (hat.x ?? 0), 5 - hat.rows.length + (hat.sink ?? 0), 1)
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -3 20 16" shape-rendering="crispEdges">${motion ? CSS : ''}${skyArt(outfit.sky)}<g class="${mood}">${arms}${r(4, 5, 8, 6, base)}${r(4, 10.5, 8, 0.5, shade)}${isBlind ? '' : face}${faceArt(outfit.face)}${top}</g>${legs}${front}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -3 20 16" shape-rendering="crispEdges">${motion ? CSS : ''}${skyArt(outfit.sky)}<g class="${mood}">${arms}${r(4, 5, 8, 6, base)}${r(4, 10.5, 8, 0.5, shade)}${isBlind ? '' : face}${faceArt(outfit.face)}${top}${gear.shell}</g>${legs}${gear.feet}${front}</svg>`
 }

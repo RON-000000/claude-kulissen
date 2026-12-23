@@ -1,5 +1,5 @@
-import type { KulissenSettings } from '../types'
-import { GLASS, LOOKS } from './looks'
+import type { KulissenSettings, Picture } from '../types'
+import { lookOf, veilOf } from './looks'
 import { scene } from './scenes'
 import type { LookId, SceneSettings } from './scenes'
 
@@ -12,9 +12,9 @@ const POINTS = 4
 const open = (svg: string, at: string) => svg.replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice"', `<svg ${at}`)
 
 /** The scene as a window shows it: the picture, the veiled column over it, and a few lines standing in for a chat. */
-export function preview(s: KulissenSettings, picture: SceneSettings): string {
-  const look = LOOKS[s.look as LookId]
-  const { opacity, blur } = GLASS[s.glass] ?? { opacity: 0.45, blur: 2 }
+export function preview(s: KulissenSettings, picture: SceneSettings, own?: Picture): string {
+  const look = lookOf(s.look as LookId, own)
+  const { opacity, blur } = veilOf(s.look as LookId, s.glass)
   const dark = look.dark ?? look.light
   const light = look.light ?? look.dark
   const paint = (t: typeof dark) => `.veil{fill:${t?.['surface-0']};opacity:${opacity}}.line{fill:${t?.['text-primary']}}.soft{fill:${t?.['text-muted']}}.field{fill:${t?.['surface-2']};stroke:${t?.['text-muted']};stroke-width:.5}`
