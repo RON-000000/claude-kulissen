@@ -39,7 +39,7 @@
         "source": "github",
         "repo": "RON-000000/claude-krabbenkasse"
       },
-      "description": "Eine Krabbe fragt nach, bevor ein abgekühlter Chat teuer wird"
+      "description": "Eine Krabbe fragt nach, bevor ein abgekühlter Chat teuer wird, und zählt die Tokens von Chat und Projekt"
     },
     {
       "name": "rettungsring",
