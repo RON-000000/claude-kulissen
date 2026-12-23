@@ -7,7 +7,7 @@
     {
       "name": "kulissen",
       "source": "./",
-      "description": "Zehn Kulissen für die Claude-Desktop-App, mit oder ohne Krabbe"
+      "description": "Zehn Kulissen oder dein eigenes Bild für die Claude-Desktop-App, mit oder ohne Krabbe"
     },
     {
       "name": "krabbenteam",
@@ -72,6 +72,22 @@
         "repo": "RON-000000/claude-stapellauf"
       },
       "description": "Vercel-Deploys als Schiffe in einem kleinen Pixel-Hafen: Sie fahren ein, legen an oder rauchen, und Claude erfährt, wenn ein eigener Push gescheitert ist"
+    },
+    {
+      "name": "karteikarten",
+      "source": {
+        "source": "github",
+        "repo": "RON-000000/claude-karteikarten"
+      },
+      "description": "Karteikarten und kleine Spiele zu dem, was Claude gerade baut. Hält an, sobald Claude fertig ist oder dich braucht"
+    },
+    {
+      "name": "logbuch",
+      "source": {
+        "source": "github",
+        "repo": "RON-000000/claude-logbuch"
+      },
+      "description": "Hält nach jeder Aufgabe fest, was fertig wurde und was offen ist, über alle Projekte, mit einem Überblick am Abend"
     },
     {
       "name": "cache-tax",
