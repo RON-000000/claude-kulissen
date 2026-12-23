@@ -2,6 +2,7 @@ import type { ThemeSetArgs } from 'claude-code'
 
 import type { KulissenSettings, Picture } from '../types'
 import { makeColors } from './make-colors.js'
+import { extremes, luminance } from './picture'
 import type { LookId } from './scenes'
 
 type Anchors = { 'surface-0': string; 'text-primary': string } & Record<'surface-1' | 'surface-2' | 'surface-3' | 'text-secondary' | 'text-muted', string>
@@ -16,7 +17,7 @@ export const LOOKS: Record<LookId, Look> = {
   winter: { label: 'Winter', note: 'Schneefall, Tannenbaum, Geschenke. Nur dunkel.', accent: '#d9665c', dark: tones('#122036', '#17273f', '#1c2e48', '#21344f', '#f3f7fa', '#d2dee7', '#b0c2d0'), hasCrab: true },
   pixelwelt: {
     label: 'Pixel-Welt', note: 'Hügel und Wolken, hell bei Tag, dunkel bei Nacht.', accent: '#3f8f4f',
-    light: tones('#e3eee4', '#ecf4ec', '#f6faf5', '#f6faf5', '#16231a', '#34443a', '#4a5b4e'), dark: tones('#151d26', '#1a242d', '#202b34', '#25313a', '#e9f1ea', '#c9d7cd', '#a8b9ae'), hasCrab: true,
+    light: tones('#e3eee4', '#ecf4ec', '#f6faf5', '#f6faf5', '#16231a', '#34443a', '#38493e'), dark: tones('#151d26', '#1a242d', '#202b34', '#25313a', '#e9f1ea', '#c9d7cd', '#a8b9ae'), hasCrab: true,
   },
   werkstatt: {
     label: 'Werkstatt', note: 'Konstruktionsplan mit Raster und Zahnrädern. Hell und dunkel.', accent: '#3f78a8',
@@ -24,14 +25,14 @@ export const LOOKS: Record<LookId, Look> = {
   },
   bergsee: {
     label: 'Bergsee', note: 'Alpen, Hütte, Segelboot. Hell und dunkel.', accent: '#3b87a6',
-    light: tones('#e2eef4', '#ecf4f8', '#f7fafc', '#f7fafc', '#12222b', '#314650', '#465c67'), dark: tones('#141d33', '#19243c', '#1e2b45', '#23314d', '#eef3fa', '#ccd7e6', '#a9b8cd'), hasCrab: false,
+    light: tones('#e2eef4', '#ecf4f8', '#f7fafc', '#f7fafc', '#12222b', '#314650', '#374d57'), dark: tones('#141d33', '#19243c', '#1e2b45', '#23314d', '#eef3fa', '#ccd7e6', '#a9b8cd'), hasCrab: false,
   },
   polarlicht: { label: 'Polarlicht', note: 'Nordlicht über Tannen, Zelt und Feuer. Nur dunkel.', accent: '#4fb58a', dark: tones('#0d1830', '#121f39', '#172641', '#1c2c49', '#ecf5f4', '#c8d8dc', '#a4b8c1'), hasCrab: false },
   weltall: { label: 'Weltall', note: 'Sterne, Ringplanet, Rakete. Nur dunkel.', accent: '#d98a55', dark: tones('#101226', '#15182e', '#1b1e37', '#20243f', '#f0f1f8', '#cfd2e2', '#acb0c7'), hasCrab: false },
   unterwasser: { label: 'Unterwasser', note: 'Fische, Seegras, Schatztruhe. Nur dunkel.', accent: '#e0a24e', dark: tones('#0d2f46', '#113850', '#16405a', '#1a4762', '#eef8fa', '#c8dfe6', '#a5c4cf'), hasCrab: false },
   herbstwald: {
     label: 'Herbstwald', note: 'Fallende Blätter, Pilze, ein Fuchs. Hell und dunkel.', accent: '#c0602f',
-    light: tones('#f0e4cf', '#f5ecdb', '#fbf6eb', '#fbf6eb', '#2a1c12', '#4c3a2c', '#614d3c'), dark: tones('#211a1f', '#282026', '#30272d', '#372d33', '#f6ebdf', '#dccdbe', '#bdac9d'), hasCrab: false,
+    light: tones('#f0e4cf', '#f5ecdb', '#fbf6eb', '#fbf6eb', '#2a1c12', '#4c3a2c', '#503e2f'), dark: tones('#211a1f', '#282026', '#30272d', '#372d33', '#f6ebdf', '#dccdbe', '#bdac9d'), hasCrab: false,
   },
   ruhe: {
     label: 'Ruhe', note: 'Feine Flächen, fast keine Bewegung. Hell und dunkel.', accent: '#4c7a6d',
@@ -64,10 +65,21 @@ export const GLASS: Record<string, { label: string; opacity: number; blur: numbe
   weich: { label: 'Weich', opacity: 0.65, blur: 8 }, dicht: { label: 'Dicht', opacity: 0.86, blur: 20 },
 }
 
-/** The veil of a level. A photo is busier than a scene, so it gets more of it. */
-export function veilOf(look: LookId, glass: string): { opacity: number; blur: number } {
+const contrast = (a: string, b: string) => {
+  const [x, y] = [luminance(a), luminance(b)]
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}
+
+/** The veil of a level. A photo is busier than a scene, so it gets more of it, and as much as its brightest and darkest parts need. */
+export function veilOf(look: LookId, glass: string, picture?: Picture): { opacity: number; blur: number } {
   const { opacity, blur } = GLASS[glass] ?? { opacity: 0.45, blur: 2 }
-  return look === 'eigenes' ? { opacity: Math.min(0.9, opacity + 0.18), blur: blur + 3 } : { opacity, blur }
+  if (look !== 'eigenes') return { opacity, blur }
+  const ends = picture ? (extremes(picture.thumb) ?? []) : []
+  const own = lookOf(look, picture)
+  const { 'surface-0': veil, 'text-secondary': words } = (own.dark ?? own.light) as Anchors
+  let percent = Math.min(90, Math.round(opacity * 100) + 18)
+  while (percent < 90 && ends.some(c => contrast(words, mix(c, veil, percent / 100)) < 4.5)) percent += 1
+  return { opacity: percent / 100, blur: blur + 3 }
 }
 
 export function lookColors(look: LookId, accent: string, picture?: Picture) {
@@ -82,5 +94,5 @@ export function lookColors(look: LookId, accent: string, picture?: Picture) {
 }
 
 export function themeOf(look: LookId, s: KulissenSettings, picture?: Picture): ThemeSetArgs {
-  return { colors: lookColors(look, s.accent, picture).theme, backdrop: { scene: look, glass: veilOf(look, s.glass) } }
+  return { colors: lookColors(look, s.accent, picture).theme, backdrop: { scene: look, glass: veilOf(look, s.glass, picture) } }
 }

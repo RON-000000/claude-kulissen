@@ -27,9 +27,15 @@ declare module 'claude-code' {
       settings: Shaped<KulissenSettings>
       /** The settings of this chat alone; null while it follows the default. */
       chat: KulissenSettings | null
+      /** What applies here beneath a look of the chat's own. */
+      level: 'projekt' | 'standard'
       album: Picture[]
+      /** «Eigenes Bild» was chosen while there is none: the picker shows, the scene stays. */
+      picking: boolean
       busy: boolean
       day: number
+      /** Local time minus UTC, in ms. */
+      zone: number
       favorite: string
       dressed: string
     }

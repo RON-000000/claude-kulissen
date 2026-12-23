@@ -5,7 +5,15 @@ export type Raster = { width: number; height: number; rgb: Uint8Array }
 /** What is kept of a photo: the full drawing, a light one for the preview, a tiny one for the list. */
 export type Drawing = { big: string; small: string; thumb: string; mean: string; isDark: boolean }
 
-/** Reads an uncompressed bitmap of 24 or 32 bits, as macOS writes it. */
+/** The calm ground for the clear parts: the mean of what is drawn, moved off it so that a logo of one color stands out. */
+function groundOf(sums: number[], weight: number): number[] {
+  const mean = sums.map(c => c / weight)
+  const [r, g, b] = mean as [number, number, number]
+  const away = 0.299 * r + 0.587 * g + 0.114 * b < 128 ? 255 : 0
+  return mean.map(c => c * 0.65 + away * 0.35)
+}
+
+/** Reads an uncompressed bitmap of 24 or 32 bits, as macOS writes it. Clear parts take a calm ground. */
 export function readBitmap(b: Uint8Array): Raster | undefined {
   if (b.length < 54 || b[0] !== 0x42 || b[1] !== 0x4d) return undefined
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength)
@@ -17,12 +25,28 @@ export function readBitmap(b: Uint8Array): Raster | undefined {
   const row = Math.ceil((width * bytes) / 4) * 4
   if (width < 1 || height < 1 || width > 4096 || height > 4096 || (bytes !== 3 && bytes !== 4) || start + row * height > b.length) return undefined
   const rgb = new Uint8Array(width * height * 3)
+  const alpha = bytes === 4 ? new Uint8Array(width * height) : undefined
+  const sums = [0, 0, 0]
+  let weight = 0
   for (let y = 0, o = 0; y < height; y += 1) {
     let i = start + (tall < 0 ? y : height - 1 - y) * row
     for (let x = 0; x < width; x += 1, i += bytes, o += 3) {
       rgb[o] = b[i + 2] as number
       rgb[o + 1] = b[i + 1] as number
       rgb[o + 2] = b[i] as number
+      if (!alpha) continue
+      const a = b[i + 3] as number
+      alpha[o / 3] = a
+      weight += a
+      for (let c = 0; c < 3; c += 1) sums[c] = (sums[c] as number) + (rgb[o + c] as number) * a
+    }
+  }
+  // All at 0 means that the fourth byte holds no alpha.
+  if (alpha && weight > 0 && weight < width * height * 255) {
+    const ground = groundOf(sums, weight)
+    for (let o = 0; o < rgb.length; o += 1) {
+      const a = (alpha[Math.floor(o / 3)] as number) / 255
+      rgb[o] = Math.round((rgb[o] as number) * a + (ground[o % 3] as number) * (1 - a))
     }
   }
   return { width, height, rgb }
@@ -173,4 +197,45 @@ export function drawing(p: Raster): Drawing {
     big: draw(p, 88_000, [240, 192, 160, 128, 96, 64, 48], mean), small: draw(p, 26_000, [144, 112, 80, 64, 48, 32], mean), thumb: draw(p, 4000, [48, 32, 16], mean),
     mean, isDark: 0.299 * r + 0.587 * g + 0.114 * b < 140,
   }
+}
+
+/** How bright a color is to the eye, from 0 to 1, as WCAG counts contrast. */
+export function luminance(color: string): number {
+  const [r, g, b] = [1, 3, 5].map(i => {
+    const c = parseInt(color.slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }) as [number, number, number]
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** The darkest and the brightest color behind the words, less the outer 5 % each, read off a drawing of `trace`. */
+export function extremes(svg: string): [string, string] | undefined {
+  const width = Number(/viewBox="0 0 (\d+) /.exec(svg)?.[1] ?? 0)
+  // The words' column, as preview.ts has it.
+  const left = width * 0.25
+  const right = width * 0.76
+  const parts: { color: string; n: number }[] = []
+  let all = 0
+  for (const [, color = '', d = ''] of svg.matchAll(/<path stroke="(#[0-9a-f]{6})" d="([^"]*)"/g)) {
+    let x = 0
+    let n = 0
+    for (const [, first, by, run] of d.matchAll(/M(\d+) \d+\.5|m(-?\d+) ?-?\d+|h(\d+)/g)) {
+      if (first !== undefined) x = Number(first)
+      else if (by !== undefined) x += Number(by)
+      else {
+        const end = x + Number(run)
+        n += Math.max(0, Math.min(end, right) - Math.max(x, left))
+        x = end
+      }
+    }
+    parts.push({ color, n })
+    all += n
+  }
+  if (all === 0) return undefined
+  const at = (sorted: typeof parts) => {
+    let seen = 0
+    return (sorted.find(p => (seen += p.n) > all * 0.05) ?? sorted[0])?.color as string
+  }
+  parts.sort((a, b) => luminance(a.color) - luminance(b.color))
+  return [at(parts), at([...parts].reverse())]
 }

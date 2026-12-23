@@ -17,6 +17,8 @@ const held = new Map<string, Body>()
 export async function readAlbum($: EngineInterface): Promise<Picture[]> {
   const list = await $.store.get(LIST).catch(() => undefined)
   if (!Array.isArray(list)) return []
+  // A picture that another chat removed is not drawn from memory any longer.
+  for (const id of [...held.keys()]) if (!list.some(p => p?.id === id)) held.delete(id)
   return list.filter((p): p is Picture => typeof p === 'object' && p !== null && typeof p.id === 'string' && typeof p.name === 'string' && /^#[0-9a-f]{6}$/.test(p.mean) && typeof p.isDark === 'boolean' && typeof p.thumb === 'string')
 }
 
