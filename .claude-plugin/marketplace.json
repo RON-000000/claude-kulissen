@@ -1,0 +1,12 @@
+{
+  "name": "ron-mods",
+  "owner": { "name": "RON-000000" },
+  "plugins": [
+    { "name": "kulissen", "source": "./", "description": "Fünf Kulissen mit Pixel-Krabbe und Konfigurator für die Claude-Desktop-App" },
+    {
+      "name": "cache-tax",
+      "source": { "source": "github", "repo": "karanb192/cache-tax", "sha": "6fddfeb41dbcf605af83ed17b3a77ef1a11dd5ed" },
+      "description": "Von Karan Bansal (MIT): fragt vor teuren kalten Sends nach. Hier nur verlinkt, auf einen geprüften Stand festgelegt."
+    }
+  ]
+}
