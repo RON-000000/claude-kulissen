@@ -40,6 +40,8 @@ In der Desktop-App: neben dem Eingabefeld auf +, dann Plugins, «Add marketplace
 
 ## Benutzen
 
+![Der Konfigurator mit Live-Vorschau](docs/kulissen-konfigurator.svg)
+
 - `/kulisse` öffnet den Konfigurator mit einer Live-Vorschau der fertigen Szene: Szene, Schleier hinter dem Text, Akzentfarbe, Krabbe mit Farbe, Hut und Gesicht, Bewegung.
 - `/kulisse winter` wechselt direkt. Möglich sind `nachtschicht`, `winter`, `pixelwelt`, `ruhe`, `werkstatt`, `bergsee`, `polarlicht`, `weltall`, `unterwasser`, `herbstwald` und `aus`.
 

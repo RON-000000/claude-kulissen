@@ -18,12 +18,12 @@
       "description": "Claudes Schritte und Sub-Agenten als Pixel-Krabben über dem Eingabefeld"
     },
     {
-      "name": "krabbenbaum",
+      "name": "krabbenexplorer",
       "source": {
         "source": "github",
-        "repo": "RON-000000/claude-krabbenbaum"
+        "repo": "RON-000000/claude-krabbenexplorer"
       },
-      "description": "Dateibaum, in dem Krabben zeigen, wo gerade gearbeitet wird"
+      "description": "Dateibaum wie in VS Code, in dem Krabben zeigen, wo gerade gearbeitet wird"
     },
     {
       "name": "krabbentresor",
@@ -32,6 +32,14 @@
         "repo": "RON-000000/claude-krabbentresor"
       },
       "description": "API-Schlüssel eingeben, ohne dass Claude sie sieht. Fork von secret-box"
+    },
+    {
+      "name": "krabbenkasse",
+      "source": {
+        "source": "github",
+        "repo": "RON-000000/claude-krabbenkasse"
+      },
+      "description": "Eine Krabbe fragt nach, bevor ein abgekühlter Chat teuer wird"
     },
     {
       "name": "cache-tax",
