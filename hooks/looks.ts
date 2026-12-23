@@ -10,58 +10,53 @@ type Look = { label: string; note: string; accent: string; light?: Anchors; dark
 const tones = (s0: string, s1: string, s2: string, s3: string, t1: string, t2: string, t3: string): Anchors => ({
   'surface-0': s0, 'surface-1': s1, 'surface-2': s2, 'surface-3': s3, 'text-primary': t1, 'text-secondary': t2, 'text-muted': t3,
 })
+const AUTO = { crab: 'auto' } as const
+const BARE = { crab: 'keine' } as const
 
 export const LOOKS: Record<LookId, Look> = {
-  nachtschicht: {
-    label: 'Nachtschicht', note: 'Regen, Stadtlichter, Schreibtischlampe. Nur dunkel.', accent: '#e0925a',
-    dark: tones('#171528', '#1d1a30', '#232038', '#28253e', '#f3ead9', '#d5cabb', '#b3a9a6'),
-    preset: { crab: 'schere', hat: 'kopfhoerer', color: 'terrakotta' },
-  },
-  winter: {
-    label: 'Winter', note: 'Schneefall, Tannenbaum, Geschenke. Nur dunkel.', accent: '#d9665c',
-    dark: tones('#122036', '#17273f', '#1c2e48', '#21344f', '#f1f5f8', '#cddae4', '#a9bccb'),
-    preset: { crab: 'klotz', hat: 'samichlaus', color: 'terrakotta' },
-  },
+  nachtschicht: { label: 'Nachtschicht', note: 'Regen, Stadtlichter, Schreibtischlampe. Nur dunkel.', accent: '#e0925a', dark: tones('#171528', '#1d1a30', '#232038', '#28253e', '#f3ead9', '#d8cec0', '#bab0ad'), preset: AUTO },
+  winter: { label: 'Winter', note: 'Schneefall, Tannenbaum, Geschenke. Nur dunkel.', accent: '#d9665c', dark: tones('#122036', '#17273f', '#1c2e48', '#21344f', '#f3f7fa', '#d2dee7', '#b0c2d0'), preset: AUTO },
   pixelwelt: {
     label: 'Pixel-Welt', note: 'Hügel und Wolken, hell bei Tag, dunkel bei Nacht.', accent: '#3f8f4f',
-    light: tones('#e3eee4', '#ecf4ec', '#f6faf5', '#f6faf5', '#1c2a20', '#3c4d41', '#526356'),
-    dark: tones('#151d26', '#1a242d', '#202b34', '#25313a', '#e9f1ea', '#c6d4ca', '#a2b3a8'),
-    preset: { crab: 'rund', hat: 'keiner', color: 'terrakotta' },
+    light: tones('#e3eee4', '#ecf4ec', '#f6faf5', '#f6faf5', '#16231a', '#34443a', '#4a5b4e'), dark: tones('#151d26', '#1a242d', '#202b34', '#25313a', '#e9f1ea', '#c9d7cd', '#a8b9ae'), preset: AUTO,
+  },
+  werkstatt: {
+    label: 'Werkstatt', note: 'Konstruktionsplan mit Raster und Zahnrädern. Hell und dunkel.', accent: '#3f78a8',
+    light: tones('#e4ebf0', '#ecf1f5', '#f6f9fb', '#f6f9fb', '#14212b', '#33444f', '#485a68'), dark: tones('#10283d', '#143047', '#193750', '#1d3d58', '#edf5fb', '#c9dbe9', '#a9c1d3'), preset: AUTO,
+  },
+  bergsee: {
+    label: 'Bergsee', note: 'Alpen, Hütte, Segelboot. Hell und dunkel.', accent: '#3b87a6',
+    light: tones('#e2eef4', '#ecf4f8', '#f7fafc', '#f7fafc', '#12222b', '#314650', '#465c67'), dark: tones('#141d33', '#19243c', '#1e2b45', '#23314d', '#eef3fa', '#ccd7e6', '#a9b8cd'), preset: BARE,
+  },
+  polarlicht: { label: 'Polarlicht', note: 'Nordlicht über Tannen, Zelt und Feuer. Nur dunkel.', accent: '#4fb58a', dark: tones('#0d1830', '#121f39', '#172641', '#1c2c49', '#ecf5f4', '#c8d8dc', '#a4b8c1'), preset: BARE },
+  weltall: { label: 'Weltall', note: 'Sterne, Ringplanet, Rakete. Nur dunkel.', accent: '#d98a55', dark: tones('#101226', '#15182e', '#1b1e37', '#20243f', '#f0f1f8', '#cfd2e2', '#acb0c7'), preset: BARE },
+  unterwasser: { label: 'Unterwasser', note: 'Fische, Seegras, Schatztruhe. Nur dunkel.', accent: '#e0a24e', dark: tones('#0d2f46', '#113850', '#16405a', '#1a4762', '#eef8fa', '#c8dfe6', '#a5c4cf'), preset: BARE },
+  herbstwald: {
+    label: 'Herbstwald', note: 'Fallende Blätter, Pilze, ein Fuchs. Hell und dunkel.', accent: '#c0602f',
+    light: tones('#f0e4cf', '#f5ecdb', '#fbf6eb', '#fbf6eb', '#2a1c12', '#4c3a2c', '#614d3c'), dark: tones('#211a1f', '#282026', '#30272d', '#372d33', '#f6ebdf', '#dccdbe', '#bdac9d'), preset: BARE,
   },
   ruhe: {
     label: 'Ruhe', note: 'Feine Flächen, fast keine Bewegung. Hell und dunkel.', accent: '#4c7a6d',
-    light: tones('#eceee8', '#f2f4ef', '#f9faf7', '#f9faf7', '#20261f', '#434b43', '#586158'),
-    dark: tones('#171c1b', '#1c2221', '#222928', '#272e2d', '#eaeeea', '#c7cfca', '#a3ada7'),
-    preset: { crab: 'keine', hat: 'keiner' },
-  },
-  werkstatt: {
-    label: 'Werkstatt', note: 'Konstruktionsplan mit Raster und Massen. Hell und dunkel.', accent: '#3f78a8',
-    light: tones('#e4ebf0', '#ecf1f5', '#f6f9fb', '#f6f9fb', '#182631', '#384a58', '#4d606f'),
-    dark: tones('#10283d', '#143047', '#193750', '#1d3d58', '#edf5fb', '#c6d9e8', '#a3bccf'),
-    preset: { crab: 'klotz', hat: 'helm', color: 'gold' },
+    light: tones('#eceee8', '#f2f4ef', '#f9faf7', '#f9faf7', '#1a201a', '#3c443c', '#525b52'), dark: tones('#171c1b', '#1c2221', '#222928', '#272e2d', '#eaeeea', '#cad2cd', '#a9b3ad'), preset: BARE,
   },
 }
 
-export const ACCENTS: Record<KulissenSettings['accent'], { label: string; hex?: string }> = {
-  kulisse: { label: 'Passend zur Kulisse' },
-  terrakotta: { label: 'Terrakotta', hex: '#d97757' },
-  blau: { label: 'Blau', hex: '#4a86c5' },
-  gruen: { label: 'Grün', hex: '#4e9a5c' },
-  violett: { label: 'Violett', hex: '#8a6fd0' },
-  rosa: { label: 'Rosa', hex: '#cf6a94' },
+export const ACCENTS: Record<string, { label: string; hex?: string }> = {
+  kulisse: { label: 'Passend zur Kulisse' }, terrakotta: { label: 'Terrakotta', hex: '#d97757' }, blau: { label: 'Blau', hex: '#4a86c5' },
+  gruen: { label: 'Grün', hex: '#4e9a5c' }, violett: { label: 'Violett', hex: '#8a6fd0' }, rosa: { label: 'Rosa', hex: '#cf6a94' },
 }
 
-export const GLASS: Record<KulissenSettings['glass'], { label: string; opacity: number; blur: number }> = {
-  klar: { label: 'Klar', opacity: 0.55, blur: 10 },
-  mittel: { label: 'Mittel', opacity: 0.72, blur: 16 },
-  dicht: { label: 'Dicht', opacity: 0.88, blur: 24 },
+// How much of the scene shows behind the words.
+export const GLASS: Record<string, { label: string; opacity: number; blur: number }> = {
+  offen: { label: 'Offen (kein Blur)', opacity: 0.3, blur: 0 }, leicht: { label: 'Leicht', opacity: 0.45, blur: 2 },
+  weich: { label: 'Weich', opacity: 0.65, blur: 8 }, dicht: { label: 'Dicht', opacity: 0.86, blur: 20 },
 }
 
-export function lookColors(look: LookId, accent: KulissenSettings['accent']) {
+export function lookColors(look: LookId, accent: string) {
   const def = LOOKS[look]
   return makeColors({
     label: def.label,
-    roles: { accent: ACCENTS[accent].hex ?? def.accent, danger: '#c8443a', success: '#4f9a58', warning: '#c08a2a', pro: '#8a70c0' },
+    roles: { accent: ACCENTS[accent]?.hex ?? def.accent, danger: '#c8443a', success: '#4f9a58', warning: '#c08a2a', pro: '#8a70c0' },
     ...(def.light ? { light: { gray: { anchors: def.light } } } : {}),
     ...(def.dark ? { dark: { gray: { anchors: def.dark } } } : {}),
     ...(def.light ? {} : { only: 'dark' as const }),
@@ -69,6 +64,6 @@ export function lookColors(look: LookId, accent: KulissenSettings['accent']) {
 }
 
 export function themeOf(look: LookId, s: KulissenSettings): ThemeSetArgs {
-  const { opacity, blur } = GLASS[s.glass]
+  const { opacity, blur } = GLASS[s.glass] ?? { opacity: 0.45, blur: 2 }
   return { colors: lookColors(look, s.accent).theme, backdrop: { scene: look, glass: { opacity, blur } } }
 }

@@ -1,8 +1,10 @@
 {
   "name": "kulissen",
-  "version": "0.1.0",
-  "description": "Fünf Pixel- und Ruhe-Kulissen für die Claude-Desktop-App, mit eigener Krabbe, Hüten und Konfigurator (/kulisse)",
-  "author": { "name": "RON-000000" },
+  "version": "0.2.0",
+  "description": "Zehn Kulissen für die Claude-Desktop-App, mit oder ohne Pixel-Krabbe, einstellbarem Schleier und Konfigurator (/kulisse)",
+  "author": {
+    "name": "RON-000000"
+  },
   "license": "MIT",
   "types": "./types/index.d.ts"
 }

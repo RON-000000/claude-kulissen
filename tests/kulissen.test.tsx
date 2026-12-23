@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { lookColors, LOOKS } from '../hooks/looks'
-import { restore } from '../hooks/register'
+import { outfitOf, restore, START } from '../hooks/register'
 import { scene } from '../hooks/scenes'
 import type { LookId } from '../hooks/scenes'
 
@@ -21,7 +21,7 @@ test('Desktop paints every look in every accent', () => {
 
 test('every scene stays under the length the app can draw still', () => {
   for (const look of LOOK_IDS) {
-    const svg = scene({ look, crab: 'klotz', hat: 'zauberer', color: 'gold', motion: false, isBusy: false })
+    const svg = scene({ look, crab: { tone: 'honig', hat: 'zauberer', face: 'schal', sky: 'keiner' }, motion: true, isBusy: false })
     expect(svg.length < 55000).toBe(true)
   }
 })
@@ -48,7 +48,7 @@ test('a pick in the pane sets the scene and saves it with its preset', async ($,
   await ui.select({ key: 'look', value: 'winter' })
   await ui.unmount()
   expect(scenes).toEqual(['winter'])
-  expect(restore(saved[0]).hat).toBe('samichlaus')
+  expect(restore(saved[0]).crab).toBe('auto')
 })
 
 test('the backdrop draws an Svg on desktop', async ($, on) => {
@@ -60,4 +60,18 @@ test('the backdrop draws an Svg on desktop', async ($, on) => {
   const desk = await $.ui.mount({ ...at, surface: 'desktop' })
   expect((await desk.find({ type: 'Svg' }))?.type).toBe('Svg')
   await desk.unmount()
+})
+
+test('settings of the first version keep the scene and get the light veil', () => {
+  const s = restore({ look: 'winter', crab: 'klotz', hat: 'samichlaus', color: 'terrakotta', accent: 'blau', glass: 'mittel', motion: true })
+  expect(s.look).toBe('winter')
+  expect(s.accent).toBe('blau')
+  expect(s.glass).toBe('leicht')
+  expect(s.crab).toBe('auto')
+})
+
+test('a scene with no crab has none, and the day dresses the other', () => {
+  expect(outfitOf({ ...START, crab: 'keine' }, 0)).toBe(undefined)
+  expect(outfitOf({ ...START, crab: 'fest', hat: 'krone', color: 'moos' }, 0)).toEqual({ tone: 'moos', hat: 'krone', face: 'keins', sky: 'keiner' })
+  expect(outfitOf(START, Date.parse('2026-12-24T18:00Z'))?.sky).toBe('keiner')
 })
