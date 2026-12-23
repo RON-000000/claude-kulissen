@@ -2,6 +2,7 @@ import { expect, test } from 'claude-code/testing'
 
 import { lookColors, LOOKS } from '../hooks/looks'
 import { outfitOf, restore, START } from '../hooks/register'
+import { preview } from '../hooks/preview'
 import { scene } from '../hooks/scenes'
 import type { LookId } from '../hooks/scenes'
 
@@ -74,4 +75,60 @@ test('a scene with no crab has none, and the day dresses the other', () => {
   expect(outfitOf({ ...START, crab: 'keine' }, 0)).toBe(undefined)
   expect(outfitOf({ ...START, crab: 'fest', hat: 'krone', color: 'moos' }, 0)).toEqual({ tone: 'moos', hat: 'krone', face: 'keins', sky: 'keiner' })
   expect(outfitOf(START, Date.parse('2026-12-24T18:00Z'))?.sky).toBe('keiner')
+})
+
+test('the pane shows the finished picture and leafs through the scenes', async ($, on) => {
+  const scenes: unknown[] = []
+  on('theme.set', (_, e) => {
+    scenes.push(e.backdrop && 'scene' in e.backdrop ? e.backdrop.scene : undefined)
+    return { value: { isDrawn: false, reason: 'test' } }
+  })
+  on('store.set', () => ({ value: undefined }))
+  const ui = await $.ui.mount(PANE)
+  expect((await ui.find({ type: 'Svg' }))?.props.alt).toBe('Vorschau der Kulisse Nachtschicht')
+  await ui.press({ key: 'weiter' })
+  expect((await ui.find({ type: 'Svg' }))?.props.alt).toBe('Vorschau der Kulisse Winter')
+  await ui.press({ key: 'zurueck' })
+  await ui.press({ key: 'zurueck' })
+  expect(scenes).toEqual(['winter', 'nachtschicht', 'ruhe'])
+  await ui.unmount()
+})
+
+test('every preview stays under the length the app can draw', () => {
+  for (const look of LOOK_IDS) for (const glass of ['offen', 'dicht']) {
+    const svg = preview({ ...START, look, glass }, { look, motion: true, isBusy: true, crab: { tone: 'honig', hat: 'zauberer', face: 'schal', sky: 'keiner' } })
+    expect(svg.length < 110000).toBe(true)
+  }
+})
+
+test('a pasted code dresses the crab, a kept one stays through a new scene', async ($, on) => {
+  const saved: unknown[] = []
+  on('theme.set', () => ({ value: { isDrawn: false, reason: 'test' } }))
+  on('ui.toast', () => ({ value: undefined }))
+  on('store.set', (_, e) => {
+    saved.push(e.value)
+    return { value: undefined }
+  })
+  const code = 'krabbe:pokal.geweih.rotnase.schnee.3aa0ff'
+  const ui = await $.ui.mount(PANE)
+  await ui.input({ key: 'code', text: 'Unsinn', kind: 'submit' })
+  expect(saved.length).toBe(0)
+  await ui.input({ key: 'code', text: ` ${code} `, kind: 'submit' })
+  await ui.press({ key: 'merken' })
+  await ui.press({ key: 'weiter' })
+  const s = restore(saved[saved.length - 1])
+  expect(s.favorites).toEqual([code])
+  expect([s.look, s.crab, s.pose, s.hat, s.face, s.sky, s.color]).toEqual(['winter', 'fest', 'pokal', 'geweih', 'rotnase', 'schnee', '#3aa0ff'])
+  expect(String((await ui.find({ type: 'Svg' }))?.props.source).includes('#3aa0ff')).toBe(true)
+  await ui.input({ key: 'hex', text: 'FF8800', kind: 'submit' })
+  expect(restore(saved[saved.length - 1]).color).toBe('#ff8800')
+  await ui.unmount()
+})
+
+test('the shared favorite stands in unless the scene has a crab of its own', () => {
+  const code = 'krabbe:pokal.geweih.rotnase.schnee.3aa0ff'
+  expect(outfitOf(START, 0, code)?.hat).toBe('geweih')
+  expect(outfitOf({ ...START, crab: 'fest', hat: 'krone' }, 0, code)?.hat).toBe('krone')
+  expect(outfitOf({ ...START, crab: 'keine' }, 0, code)).toBe(undefined)
+  expect(outfitOf(START, 0, '', 'florian')?.hat).toBe('feuerwehr')
 })

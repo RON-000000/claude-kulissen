@@ -4,7 +4,7 @@ import type { Outfit, Pose } from './figure'
 // The words sit in a column over the middle, about x 118 to 364 of the 480 wide picture, and a narrow window crops
 // both ends. So what is worth seeing stands at x 54 to 114 and 366 to 428, and the middle stays calm.
 export type LookId = 'nachtschicht' | 'winter' | 'pixelwelt' | 'ruhe' | 'werkstatt' | 'bergsee' | 'polarlicht' | 'weltall' | 'unterwasser' | 'herbstwald'
-export type SceneSettings = { look: LookId; crab?: Outfit; motion: boolean; isBusy: boolean }
+export type SceneSettings = { look: LookId; crab?: Outfit; pose?: Pose; motion: boolean; isBusy: boolean }
 
 const rect = (x: number, y: number, w: number, h: number, fill: string, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"${extra}/>`
 const box = (x: number, y: number, w: number, h: number, cls: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="${cls}"/>`
@@ -37,7 +37,7 @@ function art(rows: string[], x0: number, y0: number, size: number, ink: Record<s
 /** The crab with its feet on `ground`, at work while Claude works. */
 function crab(s: SceneSettings, x: number, ground: number, scale: number, work: Pose, rest: Pose): string {
   if (!s.crab) return ''
-  const svg = figure(s.isBusy ? work : rest, s.crab, s.motion)
+  const svg = figure(s.pose ?? (s.isBusy ? work : rest), s.crab, s.motion)
   return svg.replace('<svg xmlns="http://www.w3.org/2000/svg" ', `<svg x="${x}" y="${ground - 16 * scale}" width="${20 * scale}" height="${16 * scale}" `)
 }
 

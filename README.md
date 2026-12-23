@@ -2,8 +2,10 @@
 
 Eine Mod für Claude Code, die der Desktop-App zehn bewegte Hintergründe mit passenden Farben gibt, mit oder ohne Pixel-Krabbe, dazu einen Konfigurator.
 
-![Nachtschicht](docs/nachtschicht.png)
-![Winter](docs/winter.png)
+| | |
+| --- | --- |
+| ![Nachtschicht](docs/nachtschicht.svg) | ![Bergsee](docs/bergsee.svg) |
+| ![Winter](docs/winter.svg) | ![Weltall](docs/weltall.svg) |
 
 | Szene | Was man sieht | Modus |
 | --- | --- | --- |
@@ -38,17 +40,21 @@ In der Desktop-App: neben dem Eingabefeld auf +, dann Plugins, «Add marketplace
 
 ## Benutzen
 
-- `/kulisse` öffnet den Konfigurator: Szene, Schleier hinter dem Text, Akzentfarbe, Krabbe mit Farbe, Hut und Gesicht, Bewegung.
+- `/kulisse` öffnet den Konfigurator mit einer Live-Vorschau der fertigen Szene: Szene, Schleier hinter dem Text, Akzentfarbe, Krabbe mit Farbe, Hut und Gesicht, Bewegung.
 - `/kulisse winter` wechselt direkt. Möglich sind `nachtschicht`, `winter`, `pixelwelt`, `ruhe`, `werkstatt`, `bergsee`, `polarlicht`, `weltall`, `unterwasser`, `herbstwald` und `aus`.
 
 Die Wahl gilt für alle Sitzungen. Im Terminal und in Editoren zeichnet Claude Code keine Themes, dort bleibt alles wie gewohnt. Immer nur eine Theme-Mod gleichzeitig einschalten.
 
-Die Mod macht keine KI-Aufrufe, greift nicht aufs Netz zu und liest keine Dateien.
+Die Mod macht keine KI-Aufrufe, greift nicht aufs Netz zu und liest ausser der Lieblingskrabbe keine Dateien.
+
+## Lieblingskrabbe
+
+Im [Krabben-Studio](https://claude.ai/artifact/U2SLPkFUeryKgRmyCkurtN) hat jede Krabbe einen Code. Eine gewählte Lieblingskrabbe gilt in allen Krabben-Mods: mit `/krabben <Code>` in Krabbenteam oder «Überall verwenden» im Konfigurator der Kulissen. Gespeichert wird sie in `~/.claude/krabbe.json`. Ohne Lieblingskrabbe lost die Mod eine aus und zieht sie passend zur Aufgabe an.
 
 ## Herkunft
 
 Alle Zeichnungen sind eigene Arbeiten. Die Krabbe ist eine Anlehnung an das Maskottchen von Claude Code, keine Kopie. Das Projekt steht in keiner Verbindung zu Anthropic. `hooks/make-colors.js` stammt aus der Mod-Vorlage von Claude Code.
 
-Der Katalog `ron-mods` in diesem Repo verlinkt zusätzlich [Cache Tax](https://github.com/karanb192/cache-tax) von Karan Bansal; der Code liegt dort, nicht hier.
+Der Katalog `ron-mods` in diesem Repo verlinkt auch die anderen Krabben-Mods und [Cache Tax](https://github.com/karanb192/cache-tax) von Karan Bansal; der Code liegt dort, nicht hier.
 
 Lizenz der eigenen Teile: MIT
