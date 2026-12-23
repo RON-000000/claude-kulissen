@@ -248,3 +248,37 @@ test('a chat goes its own way, comes back, or becomes the default', async ($, on
   expect(await ui.find({ key: 'nur-chat' })).toBeDefined()
   await ui.unmount()
 })
+
+test('the backdrop itself draws a picture of one\'s own, sharp and soft, and the suit', async ($, on) => {
+  const d = drawing(noisy(480, 300))
+  const picture = { id: 'abc', name: 'See', mean: d.mean, isDark: d.isDark, thumb: d.thumb }
+  keep(on, { settings: START, bilder: [picture], 'bild:abc': { big: d.big, small: d.small } })
+  const back = await $.ui.mount({ plugin: 'kulissen', component: 'Backdrop', requestId: 'b', surface: 'desktop', props: { scene: 'eigenes', plugin: 'kulissen', glass: false } } as const)
+  const pane = await $.ui.mount(PANE)
+  const shown = async () => String((await back.find({ type: 'Svg' }))?.props.source)
+  await pane.select({ key: 'look', value: 'weltall' })
+  await pane.press({ key: 'krabbe' })
+  expect((await shown()).includes('#bfe6f5')).toBe(true)
+  await pane.input({ key: 'code', text: 'krabbe:pokal.geweih.rotnase.schnee.3aa0ff', kind: 'submit' })
+  expect((await shown()).includes('#bfe6f5')).toBe(false)
+  await $.command.run({ command: 'kulisse', args: 'eigenes' } as any)
+  expect((await shown()).startsWith('<svg')).toBe(true)
+  await back.unmount()
+  await pane.unmount()
+})
+
+for (const isSoft of [false, true]) {
+  test(`a stored picture is accepted as a backdrop, ${isSoft ? 'soft' : 'sharp'}`, async ($, on) => {
+    const d = drawing(noisy(480, 300))
+    keep(on, { settings: { ...START, look: 'eigenes', picture: 'abc', isSoft, crabs: { eigenes: true } }, 'bild:abc': { big: d.big, small: d.small } })
+    const pane = await $.ui.mount(PANE)
+    // Any change reads the default anew.
+    await pane.press({ key: 'motion' })
+    const back = await $.ui.mount({ plugin: 'kulissen', component: 'Backdrop', requestId: 'b', surface: 'desktop', props: { scene: 'eigenes', plugin: 'kulissen', glass: false } } as const)
+    const svg = String((await back.find({ type: 'Svg' }))?.props.source)
+    expect(svg.includes(d.big)).toBe(true)
+    expect(svg.includes('url(#soft)')).toBe(isSoft)
+    await back.unmount()
+    await pane.unmount()
+  })
+}
